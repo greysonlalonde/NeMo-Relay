@@ -162,7 +162,14 @@ jobs:
     name: Rust
     needs: [prepare, ci_changes]
     uses: ./.github/workflows/ci_rust.yml
-    if: ${{ github.repository == 'NVIDIA/NeMo-Relay' && (needs.ci_changes.outputs.run_rust == 'true') }}
+    if: >-
+      ${{
+        github.repository == 'NVIDIA/NeMo-Relay'
+        && (
+          needs.ci_changes.outputs.run_rust == 'true'
+          || needs.ci_changes.outputs.run_rust_package == 'true'
+        )
+      }}
     permissions:
       contents: read
     secrets:
@@ -187,7 +194,14 @@ jobs:
     name: Node.js
     needs: [prepare, ci_changes]
     uses: ./.github/workflows/ci_node.yml
-    if: ${{ github.repository == 'NVIDIA/NeMo-Relay' && (needs.ci_changes.outputs.run_node == 'true') }}
+    if: >-
+      ${{
+        github.repository == 'NVIDIA/NeMo-Relay'
+        && (
+          needs.ci_changes.outputs.run_node == 'true'
+          || needs.ci_changes.outputs.run_node_package == 'true'
+        )
+      }}
     permissions:
       contents: read
     secrets:
@@ -211,6 +225,7 @@ jobs:
           needs.ci_changes.outputs.run_python == 'true'
           || needs.ci_changes.outputs.run_python_integration_langchain == 'true'
           || needs.ci_changes.outputs.run_python_integration_google_adk == 'true'
+          || needs.ci_changes.outputs.run_python_package == 'true'
         )
       }}
     permissions:
@@ -320,7 +335,12 @@ jobs:
             && needs.ci_changes.outputs.run_rust != 'true'
             && needs.ci_changes.outputs.run_go != 'true'
             && needs.ci_changes.outputs.run_node != 'true'
-            && needs.ci_changes.outputs.run_python != 'true' }}
+            && needs.ci_changes.outputs.run_python != 'true'
+            && needs.ci_changes.outputs.run_python_integration_langchain != 'true'
+            && needs.ci_changes.outputs.run_python_integration_google_adk != 'true'
+            && needs.ci_changes.outputs.run_rust_package != 'true'
+            && needs.ci_changes.outputs.run_node_package != 'true'
+            && needs.ci_changes.outputs.run_python_package != 'true' }}
         uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
