@@ -8,6 +8,14 @@ instances:
 
 title: NVIDIA NeMo Relay
 
+profiles:
+  dev:
+    vars:
+      RELAY_VERSION: "1.0.0"
+      RELAY_PYPI_VERSION: "1.0.0"
+
+profile: dev
+
 agents:
   llms-txt: ./llms.txt
   page-directive: >-
