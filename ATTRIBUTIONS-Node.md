@@ -9223,7 +9223,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## fern-api - 5.168.0
+## fern-api - 5.247.3
 **Repository URL**: https://github.com/fern-api/fern
 **License Type(s)**: Apache*
 ### License: https://opensource.org/licenses/
