@@ -14,10 +14,14 @@ from __future__ import annotations
 import argparse
 import re
 import shutil
+import sys
 from pathlib import Path
 from typing import Any
 
 import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from package_python_musllinux import semver_to_pep440
 
 VERSION_RE = re.compile(r"^(?P<base>[0-9]+\.[0-9]+\.[0-9]+)(?:-(?P<label>alpha|beta|rc)\.(?P<number>[0-9]+))?$")
 SNAPSHOT_RE = re.compile(r"^v([0-9]+)\.([0-9]+)\.([0-9]+)$")
@@ -241,7 +245,7 @@ def sync_dev(source_root: Path, target_root: Path) -> None:
     prune_release_versions(target_fern)
 
 
-def update_github_links(pages_dir: Path, tag: str) -> None:
+def update_release_references(pages_dir: Path, tag: str) -> None:
     replacements = (
         (
             "github.com/NVIDIA/NeMo-Relay/blob/main",
@@ -251,6 +255,8 @@ def update_github_links(pages_dir: Path, tag: str) -> None:
             "github.com/NVIDIA/NeMo-Relay/tree/main",
             f"github.com/NVIDIA/NeMo-Relay/tree/{tag}",
         ),
+        ("${RELAY_VERSION}", tag),
+        ("${RELAY_PYPI_VERSION}", semver_to_pep440(tag)),
     )
     for path in pages_dir.rglob("*"):
         if path.suffix not in {".md", ".mdx"} or not path.is_file():
@@ -281,7 +287,7 @@ def release_version(target_root: Path, tag: str, source_root: Path) -> None:
         version_yml.unlink()
 
     shutil.copytree(source_docs, pages_version, ignore=docs_ignore)
-    update_github_links(pages_version, tag)
+    update_release_references(pages_version, tag)
     version_navigation = rewrite_doc_references(read_yaml(source_docs / "index.yml"), f"pages-{display_tag}")
     write_yaml(version_yml, version_navigation)
 

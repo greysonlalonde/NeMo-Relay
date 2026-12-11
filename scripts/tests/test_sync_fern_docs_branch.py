@@ -7,6 +7,7 @@ import importlib.util
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Final
 
 SPEC = importlib.util.spec_from_file_location(
     "sync_fern_docs_branch", Path(__file__).resolve().parents[1] / "docs" / "sync_fern_docs_branch.py"
@@ -14,6 +15,11 @@ SPEC = importlib.util.spec_from_file_location(
 assert SPEC is not None and SPEC.loader is not None
 SYNC = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(SYNC)
+PINNED_PAGE: Final = """\
+uv add "nemo-relay[langgraph]=={pypi}"
+npm install --save-exact nemo-relay-node@{semver}
+export ANTHROPIC_CUSTOM_HEADERS="x-nemo-relay-client-token: ${{NEMO_RELAY_CLIENT_TOKEN}}"
+"""
 
 
 class DocsRetentionTests(unittest.TestCase):
@@ -88,6 +94,15 @@ class DocsRetentionTests(unittest.TestCase):
     def test_prerelease_only_layout_has_no_dangling_latest(self) -> None:
         self.publish("0.10.0-beta.1", "0.10.1-rc.1")
         self.assert_layout(["v0.10.1"], None)
+
+    def test_release_snapshot_pins_tagged_package_versions(self) -> None:
+        source_page = PINNED_PAGE.format(pypi="${RELAY_PYPI_VERSION}", semver="${RELAY_VERSION}")
+        (self.source / "docs" / "install.mdx").write_text(source_page, encoding="utf-8")
+        for tag, pypi in (("1.0.0-rc.6", "1.0.0rc6"), ("1.0.0", "1.0.0")):
+            with self.subTest(tag=tag):
+                self.publish(tag)
+                page = self.target / "fern" / "pages-v1.0.0" / "install.mdx"
+                self.assertEqual(page.read_text(encoding="utf-8"), PINNED_PAGE.format(pypi=pypi, semver=tag))
 
     def test_agent_index_updates_without_replacing_release_snapshots(self) -> None:
         """Publish agent assets alongside the shared config, independently of snapshots."""
